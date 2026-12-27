@@ -96,12 +96,12 @@ Chat body: `{"query":"How long is the UPI cooling period after a PIN reset?","hi
 `evaluation/test_questions.json` contains 12 curated questions spanning all six PDFs and one out-of-scope question. Metrics include Recall@3, mean reciprocal rank, citation-source accuracy, expected-term answer accuracy, groundedness proxy and out-of-scope abstention accuracy.
 
 ```powershell
-python -m evaluation.run_evaluation
-python -m pytest -q
 Push-Location frontend
 npm test
 npm run build
 Pop-Location
+python -m evaluation.run_evaluation
+python -m pytest -q
 ```
 
 These small-set automated checks are regression indicators, not proof of semantic correctness. Review high-impact financial answers and citations manually. See [the evaluation report](docs/evaluation_report.md).

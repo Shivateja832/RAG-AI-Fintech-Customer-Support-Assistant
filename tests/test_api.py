@@ -2,6 +2,7 @@ import asyncio
 
 import httpx
 
+from backend.app.config import FRONTEND_DIST
 from backend.app.database.db import Database
 from backend.app.main import app
 
@@ -36,8 +37,12 @@ def test_api_endpoints_chat_documents_evaluation_analytics_feedback(rag_service,
 
     home, chat, stream, documents, evaluation, feedback, analytics, health = asyncio.run(call_api())
 
-    assert home.status_code == 200
-    assert "FinAssist AI" in home.text
+    if (FRONTEND_DIST / "index.html").is_file():
+        assert home.status_code == 200
+        assert "FinAssist AI" in home.text
+    else:
+        assert home.status_code == 503
+        assert home.json()["detail"] == "Frontend is not built. Run npm run build in frontend/."
     assert chat.status_code == 200
     assert chat.json()["sources"][0]["source"] == "sample_2.pdf"
     assert stream.status_code == 200
