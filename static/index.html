@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#102b37">
+    <title>FinBase | Customer Support</title>
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/" aria-label="FinBase Support home">
+          <span class="brand-mark">F</span><span>finbase<span class="brand-caption">CUSTOMER CARE</span></span>
+        </a>
+        <div class="sidebar-label">YOUR SUPPORT DESK</div>
+        <button id="new-chat" class="new-chat"><span>+</span> New conversation</button>
+        <div class="sidebar-spacer"></div>
+        <div class="privacy-note"><span class="privacy-icon">●</span><div><strong>Knowledge-base answers</strong><small>Responses cite the supplied FinBase documents.</small></div></div>
+        <a href="/docs" class="api-link">API documentation <span>↗</span></a>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <div class="topbar-title"><span class="status-dot"></span><span>FinBase Support Assistant</span></div>
+          <button id="evaluation-toggle" class="quiet-button">RAG evaluation</button>
+        </header>
+        <section id="chat-panel" class="chat-panel">
+          <div id="welcome" class="welcome">
+            <div class="welcome-mark">F</div>
+            <p class="eyebrow">FINBASE CUSTOMER CARE</p>
+            <h1>How can I help you today?</h1>
+            <p class="welcome-subtitle">Ask about your account, cards, payments, loans, deposits, or KYC. Answers are grounded in the provided FinBase documents.</p>
+            <div class="suggestions">
+              <button class="suggestion" data-query="How long is the UPI cooling period after resetting my PIN?"><span>↗</span> UPI payment limits</button>
+              <button class="suggestion" data-query="Does the digital savings account require a minimum balance?"><span>↗</span> Savings account balance</button>
+              <button class="suggestion" data-query="What cashback does the FinBase Neo credit card provide?"><span>↗</span> Credit card rewards</button>
+              <button class="suggestion" data-query="How long does minimum KYC remain valid?"><span>↗</span> KYC requirements</button>
+            </div>
+          </div>
+          <div id="messages" class="messages" aria-live="polite"></div>
+        </section>
+        <section id="evaluation-panel" class="evaluation-panel hidden">
+          <div class="evaluation-heading"><div><p class="eyebrow">RETRIEVAL QUALITY</p><h1>RAG evaluation</h1></div><button id="evaluation-refresh" class="quiet-button">Run evaluation</button></div>
+          <p class="evaluation-intro">Curated question set measured against the six supplied documents. Heuristic answer metrics are indicators, not a substitute for human review.</p>
+          <div id="metric-cards" class="metric-cards"></div>
+          <div id="evaluation-note" class="evaluation-note">Loading evaluation…</div>
+          <div class="table-wrap"><table><thead><tr><th>Question</th><th>Expected source</th><th>Top-3 source / abstention</th><th>Expected terms</th></tr></thead><tbody id="evaluation-cases"></tbody></table></div>
+        </section>
+        <footer class="composer-wrap">
+          <form id="chat-form" class="composer">
+            <label class="sr-only" for="question">Ask your question</label>
+            <textarea id="question" rows="1" maxlength="2000" placeholder="Ask a question about FinBase…" required></textarea>
+            <button id="send-button" type="submit" aria-label="Send question"><span>↑</span></button>
+          </form>
+          <p class="disclaimer">FinBase Support uses the supplied documents only. Verify important financial decisions with official support.</p>
+        </footer>
+      </main>
+    </div>
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>
