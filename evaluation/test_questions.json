@@ -1,0 +1,62 @@
+[
+  {
+    "question": "What is the minimum fixed deposit amount?",
+    "expected_source": "sample_1.pdf",
+    "expected_terms": ["1,000"]
+  },
+  {
+    "question": "How long is the cooling period after resetting a UPI PIN?",
+    "expected_source": "sample_2.pdf",
+    "expected_terms": ["24 hours"]
+  },
+  {
+    "question": "What cashback does the FinBase Neo credit card provide?",
+    "expected_source": "sample_3.pdf",
+    "expected_terms": ["1.0%", "cashback"]
+  },
+  {
+    "question": "Does the digital savings account require a minimum balance?",
+    "expected_source": "sample_4.pdf",
+    "expected_terms": ["zero-balance", "MAB"]
+  },
+  {
+    "question": "What minimum age is required for borrowers to apply for a personal loan?",
+    "expected_source": "sample_5.pdf",
+    "expected_terms": ["21 years"]
+  },
+  {
+    "question": "How long does minimum KYC remain valid?",
+    "expected_source": "sample_6.pdf",
+    "expected_terms": ["12 months"]
+  },
+  {
+    "question": "How do I dispute an unauthorized UPI payment?",
+    "expected_source": "sample_2.pdf",
+    "expected_terms": ["dispute"]
+  },
+  {
+    "question": "What Officially Valid Documents are accepted for KYC?",
+    "expected_source": "sample_6.pdf",
+    "expected_terms": ["Aadhaar Card", "PAN Card"]
+  },
+  {
+    "question": "What is the FinBase Neo late payment fee for a balance between 501 and 5,000?",
+    "expected_source": "sample_3.pdf",
+    "expected_terms": ["400 + GST"]
+  },
+  {
+    "question": "Can a personal loan be foreclosed within the first six months?",
+    "expected_source": "sample_5.pdf",
+    "expected_terms": ["not permitted", "6 months"]
+  },
+  {
+    "question": "Are NEFT and RTGS transfers limited for full-KYC savings accounts?",
+    "expected_source": "sample_4.pdf",
+    "expected_terms": ["no upper limit"]
+  },
+  {
+    "question": "What is the weather forecast for Mars?",
+    "expected_source": null,
+    "expected_terms": []
+  }
+]

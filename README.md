@@ -1,102 +1,122 @@
-# FinBase Customer Support RAG
+# FinAssist AI — FinTech Customer Support
 
-A customer-support application grounded in the six supplied FinBase financial PDFs. It retrieves passages before answering, shows the source document, section, and page, and abstains when a question is outside the knowledge base.
+FinAssist answers customer questions using the six supplied FinBase financial documents. The app retrieves source passages before answering, shows citations, remembers the current conversation for follow-ups, and abstains when the knowledge base does not support an answer.
 
-## Run locally
+## Project layout
 
-Requires Python 3.11 or newer.
+```text
+backend/
+  app/
+    api/              chat, documents, evaluation, analytics, feedback
+    ingestion/        PDF/text loading, preprocessing, section-aware chunking
+    embeddings/       local fixed-width embeddings
+    vectorstore/      persistent Chroma collection
+    retrieval/        vector, BM25, hybrid ranking, reranking, query rewrite
+    llm/              answer prompt, provider, answer generation
+    services/         RAG orchestration, memory, citations
+    database/         SQLite analytics and feedback
+frontend/src/         React application, components, pages, context, API
+data/raw/             six provided PDF sources
+data/evaluation/      evaluation workspace
+evaluation/           curated questions, retrieval/answer metrics, runner
+tests/                ingestion, chunking, retrieval, chat, API tests
+docs/                 architecture, evaluation report, API reference
+backend/storage/      persistent Chroma index and SQLite database
+```
+
+## Local setup (Windows PowerShell)
+
+Requires Python 3.11+ and Node.js 20+.
 
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+python -m pip install -r backend\requirements.txt
+Push-Location frontend
+npm ci
+npm run build
+Pop-Location
 Copy-Item .env.example .env
-uvicorn app.main:app --reload
+python -m uvicorn backend.app.main:app --reload
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Interactive API documentation is available at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). OpenAPI docs are at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
 
-The app ships with all six provided PDFs under `data/documents` and builds its searchable index at startup. No API key is required to try it: by default, answers are composed from retrieved source sentences. To enable LLM synthesis, set `OPENAI_API_KEY` in `.env`; `OPENAI_MODEL` defaults to `gpt-4o-mini`. Optionally set `OPENAI_BASE_URL` for an OpenAI-compatible endpoint. The app does not send questions or document excerpts to an external service unless this key is configured. Model/network failures return an API error rather than silently switching modes.
+For frontend development with hot reload, run the backend command above, then in a second terminal run `npm run dev` from `frontend/` and open the Vite URL it prints. Vite proxies `/api` requests to the local backend.
 
 ## Configuration
 
 | Variable | Default | Description |
 |---|---|---|
-| `OPENAI_API_KEY` | unset | Enables hosted LLM answer synthesis; unset means local extractive generation |
-| `OPENAI_MODEL` | `gpt-4o-mini` | Chat-completion model when an API key is configured |
-| `OPENAI_BASE_URL` | unset | Optional OpenAI-compatible API endpoint |
-| `DOCUMENTS_DIR` | `data/documents` | Folder containing PDF, TXT, and Markdown knowledge-base documents |
-| `LOG_LEVEL` | `INFO` | Application log level |
+| `OPENAI_API_KEY` | unset | Enables optional OpenAI-compatible LLM generation; unset uses local extractive generation |
+| `OPENAI_MODEL` | `gpt-4o-mini` | Chat model name used when an API key is set |
+| `OPENAI_BASE_URL` | unset | Optional OpenAI-compatible endpoint |
+| `DATA_DIR` | `data/` | Root data directory; source PDFs are read from `DATA_DIR/raw` |
+| `STORAGE_DIR` | `backend/storage/` | Persistent vector and SQLite storage directory |
+| `CHROMA_DIR` | `STORAGE_DIR/chroma_db` | Chroma persistence location |
+| `DATABASE_PATH` | `STORAGE_DIR/finassist.sqlite3` | SQLite analytics/feedback database |
+| `RELEVANCE_THRESHOLD` | `0.06` | Minimum hybrid retrieval score before answering |
+| `LOG_LEVEL` | `INFO` | Python application log level |
 
-## RAG architecture and choices
+No external embedding service or model download is required. Questions and source excerpts are sent to an external LLM only when `OPENAI_API_KEY` is configured. Provider failures are surfaced instead of silently switching generation modes.
+
+## RAG choices
 
 ```text
-PDF/TXT/Markdown files
-  -> PyPDF text extraction / UTF-8 read
-  -> whitespace + table-of-contents cleanup
-  -> page- and section-aware chunks (up to 1,200 characters)
-  -> TF-IDF word (1-2 grams) and character (3-5 grams) vectors
-  -> hybrid cosine retrieval + lexical-overlap reranking
-  -> confidence gate
-  -> local extractive answer or optional OpenAI-compatible LLM
-  -> cited answer + document / section / page references
+PDF/TXT/Markdown
+  -> PyPDF extraction and text cleanup
+  -> page/section-aware chunks (up to 1,200 characters, 160-character overlap)
+  -> local word/character hashing embeddings
+  -> persistent Chroma cosine vector search + BM25 lexical search
+  -> weighted hybrid merge and lexical-overlap reranker
+  -> relevance gate and follow-up query rewriting
+  -> extractive local answer or optional OpenAI-compatible LLM
+  -> document, section, page citations
 ```
 
-The provided corpus is small and mostly text-based, so scikit-learn sparse TF-IDF vectors provide a deterministic local embedding and in-memory vector index without requiring model downloads or a hosted vector database. Word vectors capture topic and phrase similarity; character n-grams help with spelling variation and extracted text quirks. Retrieval blends both scores and reranks with query-term coverage. The index is built on startup; the bounded in-memory answer cache reduces repeated-query work.
-
-When configured, `gpt-4o-mini` is used at temperature 0 with a context-only prompt, source markers, and instructions to abstain rather than fill gaps. Without configuration, a deterministic extractive generator surfaces matching sentences from retrieved passages. The same relevance gate prevents unsupported answers in either mode. Source glyphs in the PDFs that extract as `■` are retained rather than guessed or silently corrected.
-
-Conversation history is retained in the browser for the current page session; short follow-ups use the preceding user question for query rewriting. The chat transport streams the generated answer in short text events and then sends source/confidence metadata. Retrieval and answer generation complete before the stream begins. Evaluation is available in the UI and at `GET /api/evaluation`.
+Chroma stores 512-dimensional local hashing vectors (word and character n-grams) without downloading an embedding model. BM25 complements dense retrieval; reranking prioritizes matching query terms and keeps near-duplicate FAQ chunks from dominating. Local extractive answer generation works without credentials. The optional LLM uses a context-only prompt at temperature zero and must abstain if the cited excerpts do not support the answer.
 
 ## API
 
-- `GET /api/health` — readiness, indexed document/chunk counts, and LLM configuration status.
-- `POST /api/chat` — JSON body `{"query":"...","history":[{"role":"user","content":"..."}]}`; returns `answer`, `sources`, `confidence`, latency, model, and cache status.
-- `POST /api/chat/stream` — same body, Server-Sent Events with answer text followed by response metadata.
-- `GET /api/evaluation` — curated-set retrieval/answer metrics and per-question results.
-- `GET /docs` — interactive OpenAPI specification.
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/api/health` | Readiness and indexed document/chunk counts |
+| `POST` | `/api/chat` | Grounded answer with source citations |
+| `POST` | `/api/chat/stream` | Server-Sent Events: answer text, then metadata |
+| `GET` | `/api/documents` | Indexed document titles, page and chunk counts |
+| `GET` | `/api/evaluation` | Curated RAG evaluation metrics and per-question results |
+| `GET` | `/api/analytics` | Aggregate latency, confidence, abstention and feedback statistics |
+| `POST` | `/api/feedback` | Record a 1–5 answer rating and optional comment |
+| `GET` | `/docs` | Interactive OpenAPI documentation |
 
-Example:
+Chat body: `{"query":"How long is the UPI cooling period after a PIN reset?","history":[]}`. Message history is held in the browser session and sent with follow-up queries; it is not persisted to SQLite. Feedback comments and aggregate request measurements are stored in SQLite.
 
-```powershell
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/chat `
-  -ContentType 'application/json' `
-  -Body '{"query":"How long is the UPI cooling period after a PIN reset?"}'
-```
+## Evaluation and tests
 
-## Evaluation
-
-The 12-question regression set in `app/evaluation.py` includes questions across all six supplied PDFs and one out-of-scope question. Run it with:
-
-```powershell
-python -m app.evaluate
-pytest -q
-```
-
-Metrics: retrieval Recall@3, mean reciprocal rank, source accuracy, expected-term answer accuracy, and groundedness proxy. Groundedness and keyword checks are automated proxies, not proof of semantic correctness; review high-impact financial answers and cited passages manually.
-
-## Docker
+`evaluation/test_questions.json` contains 12 curated questions spanning all six PDFs and one out-of-scope question. Metrics include Recall@3, mean reciprocal rank, citation-source accuracy, expected-term answer accuracy, groundedness proxy and out-of-scope abstention accuracy.
 
 ```powershell
-docker build -t finbase-support .
-docker run --rm -p 8000:8000 finbase-support
+python -m evaluation.run_evaluation
+python -m pytest -q
+Push-Location frontend
+npm test
+npm run build
+Pop-Location
 ```
 
-Set `OPENAI_API_KEY` on the container only when hosted LLM generation is desired. For a public deployment, deploy the container to a hosting provider and configure the environment there; this repository does not include hosting credentials or an externally hosted URL.
+These small-set automated checks are regression indicators, not proof of semantic correctness. Review high-impact financial answers and citations manually. See [the evaluation report](docs/evaluation_report.md).
 
-## Deploy on Render
+## Docker and Render
 
-The included `render.yaml` defines a free Python web service, the Uvicorn start command, Python 3.11, and `/api/health` as its health check. To publish:
+```powershell
+docker compose up --build
+```
 
-1. Push this project to a GitHub repository you control.
-2. In Render, choose **New → Blueprint**, connect that repository, and apply the `render.yaml` service.
-3. Wait for the first build and health check; Render will display the generated public `onrender.com` URL.
-
-The app runs without secrets in local extractive mode. Add `OPENAI_API_KEY` in the Render service's environment settings only if you want hosted LLM generation. The app is FastAPI with a static HTML/JavaScript interface; Streamlit is not needed for this deployment. The GitHub repository is [Shivateja832/RAG-AI-Fintech-Customer-Support-Assistant](https://github.com/Shivateja832/RAG-AI-Fintech-Customer-Support-Assistant). A public Render URL is not available until the Blueprint is applied in a Render account.
+The multi-stage [Dockerfile](Dockerfile) builds the React UI and serves it with the FastAPI app. Chroma and SQLite persist in the mounted `backend/storage/` folder. Render deployment is configured by [render.yaml](render.yaml): connect this GitHub repository as a Blueprint and apply the service. Add `OPENAI_API_KEY` through the Render dashboard only if hosted generation is wanted. A public Render URL appears after the service builds and passes `/api/health`.
 
 ## Limitations
 
-- The corpus is the only source of policy information. The assistant does not access customer accounts or perform transactions.
-- PDF text extraction may preserve replacement glyphs or layout artifacts; unclear numeric values are not repaired by the application.
-- Search is in-memory and rebuilds on process start, which is appropriate for this provided dataset but not a large or frequently changing production corpus.
-- The evaluation set is intentionally small and should be expanded with expert-reviewed expected answers before production use.
+- The assistant uses only the supplied corpus; it does not access customer accounts or execute transactions.
+- PDF extraction may preserve replacement glyphs/layout artifacts. Ambiguous values are not guessed or silently repaired.
+- Chroma and SQLite are local persistent stores suitable for this small assignment corpus; a production deployment needs managed persistent storage and operational access controls.
+- Evaluation is intentionally small; production use needs a larger expert-reviewed set and manual review of answer entailment.

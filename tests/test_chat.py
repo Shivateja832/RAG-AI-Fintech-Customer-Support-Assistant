@@ -1,0 +1,33 @@
+from backend.app.retrieval.query_rewriter import rewrite_query
+
+
+def test_short_follow_up_is_rewritten_with_previous_question():
+    query = rewrite_query(
+        "What about the fee?",
+        [{"role": "user", "content": "What is the FinBase Neo annual fee?"}],
+    )
+
+    assert query == "What is the FinBase Neo annual fee? What about the fee?"
+
+
+def test_chat_answers_with_sources_and_abstains_outside_the_corpus(rag_service):
+    answer = rag_service.answer("How long is the UPI cooling period after a PIN reset?")
+    out_of_scope = rag_service.answer("What is the weather forecast for Mars?")
+
+    assert "24" in answer["answer"]
+    assert answer["sources"][0]["source"] == "sample_2.pdf"
+    assert out_of_scope["answer"] == "I couldn't find this information in the provided knowledge base."
+    assert out_of_scope["sources"] == []
+
+
+def test_chat_answers_personal_loan_age_and_foreclosure_terms(rag_service):
+    age_answer = rag_service.answer(
+        "What minimum age is required for borrowers to apply for a personal loan?"
+    )
+    foreclosure_answer = rag_service.answer(
+        "Can a personal loan be foreclosed within the first six months?"
+    )
+
+    assert "21 years" in age_answer["answer"]
+    assert "not permitted" in foreclosure_answer["answer"]
+    assert "6 months" in foreclosure_answer["answer"]
