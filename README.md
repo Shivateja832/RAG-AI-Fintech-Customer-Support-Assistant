@@ -2,6 +2,8 @@
 
 FinAssist answers customer questions using the six supplied FinBase financial documents. The app retrieves source passages before answering, shows citations, remembers the current conversation for follow-ups, and abstains when the knowledge base does not support an answer.
 
+**Live application:** [FinAssist AI](https://finassist-ai-up1t.onrender.com)
+
 ## Project layout
 
 ```text

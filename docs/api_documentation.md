@@ -59,7 +59,7 @@ For unsupported questions the answer clearly says it was not found and `sources`
 
 ## Evaluation
 
-`GET /api/evaluation` executes the curated 12-question set and returns Recall@3, MRR, citation accuracy, expected-term accuracy, groundedness proxy, abstention accuracy, and case details.
+`GET /api/evaluation` executes the curated 12-question set and returns Recall@3, MRR, exact expected-source citation accuracy, expected-term accuracy, groundedness proxy, abstention accuracy, and per-case retrieval/citation details. Each in-scope case includes `expected_source_cited` and `cited_sources`.
 
 ## Analytics
 
