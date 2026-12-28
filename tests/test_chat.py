@@ -43,6 +43,8 @@ def test_chat_answers_with_sources_and_abstains_outside_the_corpus(rag_service):
     out_of_scope = rag_service.answer("What is the weather forecast for Mars?")
 
     assert "24" in answer["answer"]
+    assert answer["answer"].count("security cooling period") == 1
+    assert "■" not in answer["answer"]
     assert answer["sources"][0]["source"] == "sample_2.pdf"
     assert out_of_scope["answer"] == "I couldn't find this information in the provided knowledge base."
     assert out_of_scope["sources"] == []
@@ -55,7 +57,11 @@ def test_chat_answers_personal_loan_age_and_foreclosure_terms(rag_service):
     foreclosure_answer = rag_service.answer(
         "Can a personal loan be foreclosed within the first six months?"
     )
+    fee_answer = rag_service.answer(
+        "What is the FinBase Neo late payment fee for a balance between 501 and 5,000?"
+    )
 
     assert "21 years" in age_answer["answer"]
     assert "not permitted" in foreclosure_answer["answer"]
     assert "6 months" in foreclosure_answer["answer"]
+    assert "400 + GST" in fee_answer["answer"]
