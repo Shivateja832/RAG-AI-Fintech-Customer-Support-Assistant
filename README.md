@@ -112,7 +112,16 @@ These small-set automated checks are regression indicators, not proof of semanti
 docker compose up --build
 ```
 
-The multi-stage [Dockerfile](Dockerfile) builds the React UI and serves it with the FastAPI app. Chroma and SQLite persist in the mounted `backend/storage/` folder. Render deployment is configured by [render.yaml](render.yaml): connect this GitHub repository as a Blueprint and apply the service. Add `OPENAI_API_KEY` through the Render dashboard only if hosted generation is wanted. A public Render URL appears after the service builds and passes `/api/health`.
+The multi-stage [Dockerfile](Dockerfile) builds the React UI and serves it with the FastAPI app. It listens on Render's injected `PORT` (defaulting to `8000` for local containers). Chroma and SQLite persist in the mounted `backend/storage/` folder locally.
+
+To deploy:
+
+1. Sign in to Render and select **New + → Blueprint**.
+2. Connect `Shivateja832/RAG-AI-Fintech-Customer-Support-Assistant`, select the `main` branch, and apply the `render.yaml` blueprint. It requests the Free web-service plan.
+3. Wait for the service deploy to finish, then verify `/api/health` reports `"status":"ok"` and six documents. The OpenAPI page is at `/docs`.
+4. If hosted OpenAI generation is wanted, add `OPENAI_API_KEY` under the service's **Environment** settings and redeploy. Enter the secret directly in Render; never commit it or place it in a public issue/chat.
+
+The Free plan may spin down while idle, and its filesystem is ephemeral: Chroma is rebuilt from the six bundled PDFs on startup, but SQLite analytics and feedback do not survive restarts. A persistent disk requires a paid Render plan. Docker builds cannot be validated locally when Docker is unavailable.
 
 ## Limitations
 

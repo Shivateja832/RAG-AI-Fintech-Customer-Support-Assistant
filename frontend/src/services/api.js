@@ -59,6 +59,7 @@ export async function streamChat(query, history, onToken) {
       const line = rawEvent.split("\n").find((entry) => entry.startsWith("data: "));
       if (!line || line === "data: [DONE]") continue;
       const event = JSON.parse(line.slice(6));
+      if (event.type === "error") throw new Error(event.message);
       if (event.type === "token") onToken(event.text);
       if (event.type === "metadata") finalResponse = event.response;
     }

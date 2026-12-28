@@ -19,6 +19,17 @@ The 12 curated questions cover all six provided documents and one out-of-scope r
 
 ## Latest local run
 
-The current 12-question regression set scores 1.000 for Recall@3, MRR, citation source accuracy, expected-term accuracy, groundedness proxy, and out-of-scope abstention accuracy. The set includes one unsupported question and checks expected answer terms for the in-scope questions.
+The latest local run on the 12-question curated regression set scored:
+
+| Metric | Result | Cases |
+|---|---:|---:|
+| Retrieval Recall@3 | 1.000 | 11/11 in-scope expected sources found |
+| Mean reciprocal rank | 1.000 | 12/12, including the one correct out-of-scope abstention |
+| Citation source accuracy | 1.000 | 11/11 in-scope top-three source and citation checks |
+| Expected-term accuracy | 1.000 | 11/11 in-scope answers contain all configured terms |
+| Groundedness proxy | 1.000 | 12/12 lexical support checks |
+| Out-of-scope abstention accuracy | 1.000 | 1/1 |
+
+This is a small, curated local regression run, not a guarantee of production quality. In particular, the groundedness measure is lexical term inclusion rather than semantic entailment, and expected terms do not establish that an answer is complete or financially suitable.
 
 Metrics are recalculated by `evaluation.run_evaluation`; they are not hard-coded in this report. Keyword overlap and lexical groundedness are proxies, not semantic entailment tests. Human-review cited passages before relying on financial answers.

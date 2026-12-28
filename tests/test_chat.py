@@ -1,4 +1,32 @@
+from types import SimpleNamespace
+
+from backend.app.llm.answer_generator import AnswerGenerator
 from backend.app.retrieval.query_rewriter import rewrite_query
+
+
+def test_answer_generator_forwards_model_stream_tokens():
+    observed = []
+
+    class Completions:
+        def create(self, **kwargs):
+            assert kwargs["stream"] is True
+            return iter(
+                [
+                    SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content="Grounded "))]),
+                    SimpleNamespace(choices=[SimpleNamespace(delta=SimpleNamespace(content="answer."))]),
+                ]
+            )
+
+    client = SimpleNamespace(chat=SimpleNamespace(completions=Completions()))
+    answer, model = AnswerGenerator(client).generate(
+        "Question",
+        [{"citation": "Policy, page 1", "text": "Grounded context."}],
+        on_token=observed.append,
+    )
+
+    assert observed == ["Grounded ", "answer."]
+    assert answer == "Grounded answer."
+    assert model
 
 
 def test_short_follow_up_is_rewritten_with_previous_question():

@@ -51,7 +51,7 @@ Response:
 
 For unsupported questions the answer clearly says it was not found and `sources` is empty.
 
-`POST /api/chat/stream` accepts the same request. Server-Sent Events use `data: {"type":"token","text":"..."}` followed by `data: {"type":"metadata","response":{...}}` and `data: [DONE]`. Generation currently completes before text is streamed.
+`POST /api/chat/stream` accepts the same request. Server-Sent Events use `data: {"type":"token","text":"..."}` as generated, followed by `data: {"type":"metadata","response":{...}}` and `data: [DONE]`. OpenAI-compatible generation streams provider deltas; local extractive generation emits its completed answer in short text chunks. Failures after the stream begins are sent as `{"type":"error","message":"Answer generation failed"}`.
 
 ## Documents
 

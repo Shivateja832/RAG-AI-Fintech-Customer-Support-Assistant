@@ -4,6 +4,7 @@ import logging
 import threading
 import time
 from collections import OrderedDict
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -64,7 +65,11 @@ class RAGService:
         return results
 
     def answer(
-        self, query: str, history: list[dict[str, str]] | None = None, threshold: float = 0.06
+        self,
+        query: str,
+        history: list[dict[str, str]] | None = None,
+        threshold: float = 0.06,
+        on_token: Callable[[str], None] | None = None,
     ) -> dict[str, Any]:
         clean_query = query.strip()
         if not clean_query:
@@ -76,6 +81,8 @@ class RAGService:
             cached = self._cache.get(cache_key)
             if cached and now - cached[0] < self.cache_ttl:
                 self._cache.move_to_end(cache_key)
+                if on_token:
+                    on_token(cached[1]["answer"])
                 return {**cached[1], "cached": True}
             if cached:
                 del self._cache[cache_key]
@@ -92,7 +99,11 @@ class RAGService:
             generation_ms = 0.0
         else:
             generation_started = time.perf_counter()
-            answer, model = self.answer_generator.generate(retrieval_query, results)
+            answer, model = self.answer_generator.generate(
+                retrieval_query,
+                results,
+                on_token=on_token,
+            )
             generation_ms = (time.perf_counter() - generation_started) * 1000
             citations = attach_citations(results) if not answer.startswith(ABSTENTION) else []
         response = {

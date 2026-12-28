@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from typing import Any
 
 from openai import OpenAI
@@ -152,9 +153,18 @@ class AnswerGenerator:
     def __init__(self, client: OpenAI | None):
         self.client = client
 
-    def generate(self, query: str, sources: list[dict[str, Any]]) -> tuple[str, str]:
+    def generate(
+        self,
+        query: str,
+        sources: list[dict[str, Any]],
+        on_token: Callable[[str], None] | None = None,
+    ) -> tuple[str, str]:
         if self.client is None:
-            return extractive_answer(query, sources), "extractive-local"
+            answer = extractive_answer(query, sources)
+            if on_token:
+                for start in range(0, len(answer), 28):
+                    on_token(answer[start : start + 28])
+            return answer, "extractive-local"
         context = "\n\n".join(
             f"[S{index + 1}] {source['citation']}\n{source['text']}"
             for index, source in enumerate(sources)
@@ -162,12 +172,22 @@ class AnswerGenerator:
         response = self.client.chat.completions.create(
             model=OPENAI_MODEL,
             temperature=0,
+            stream=on_token is not None,
             messages=[
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": f"Question: {query}\n\nKnowledge-base excerpts:\n{context}"},
             ],
         )
-        answer = response.choices[0].message.content
+        if on_token is None:
+            answer = response.choices[0].message.content
+        else:
+            tokens = []
+            for event in response:
+                token = event.choices[0].delta.content
+                if token:
+                    tokens.append(token)
+                    on_token(token)
+            answer = "".join(tokens)
         if not answer or not answer.strip():
             raise RuntimeError("The configured language model returned an empty answer")
         return answer.strip(), OPENAI_MODEL

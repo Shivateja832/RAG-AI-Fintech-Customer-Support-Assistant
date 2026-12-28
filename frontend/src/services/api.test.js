@@ -26,3 +26,15 @@ test("streamChat surfaces API errors", async (context) => {
   ));
   await assert.rejects(streamChat("Question", [], () => {}), /Answer generation failed/);
 });
+
+test("streamChat surfaces errors received after the stream starts", async (context) => {
+  const events = [
+    'data: {"type":"error","message":"Answer generation failed"}\n\n',
+    "data: [DONE]\n\n",
+  ].join("");
+  context.mock.method(globalThis, "fetch", async () => new Response(events, {
+    status: 200,
+    headers: { "Content-Type": "text/event-stream" },
+  }));
+  await assert.rejects(streamChat("Question", [], () => {}), /Answer generation failed/);
+});
