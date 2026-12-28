@@ -19,7 +19,7 @@ def test_split_text_rejects_invalid_chunk_parameters():
         split_text("example", max_chars=10, overlap=10)
 
 
-def test_chunks_preserve_page_section_and_faq_question_context(raw_pages, chunks):
+def test_chunks_preserve_page_section_and_faq_question_context(chunks):
     assert chunks
     assert all(chunk.page >= 1 and chunk.section and len(chunk.text) <= 1200 for chunk in chunks)
     faq_chunks = [chunk for chunk in chunks if "FAQ Directory" in chunk.section]

@@ -76,7 +76,7 @@ PDF/TXT/Markdown
   -> document, section, page citations
 ```
 
-Chroma stores 512-dimensional local hashing vectors (word and character n-grams) without downloading an embedding model. BM25 complements dense retrieval; reranking prioritizes matching query terms and keeps near-duplicate FAQ chunks from dominating. Local extractive answer generation works without credentials. The optional LLM uses a context-only prompt at temperature zero and must abstain if the cited excerpts do not support the answer.
+Chroma stores 512-dimensional local hashing vectors (word and character n-grams) without downloading an embedding model. This vectorization indexes the supplied corpus; the project does not fine-tune or train a language model. BM25 complements dense retrieval; reranking prioritizes matching query terms and keeps near-duplicate FAQ chunks from dominating. Local extractive answer generation works without credentials. The optional LLM uses a context-only prompt at temperature zero and must abstain if the cited excerpts do not support the answer.
 
 ## API
 
@@ -95,7 +95,7 @@ Chat body: `{"query":"How long is the UPI cooling period after a PIN reset?","hi
 
 ## Evaluation and tests
 
-`evaluation/test_questions.json` contains 12 curated questions spanning all six PDFs and one out-of-scope question. Metrics include Recall@3, mean reciprocal rank, citation-source accuracy, expected-term answer accuracy, groundedness proxy and out-of-scope abstention accuracy.
+`evaluation/test_questions.json` contains 27 source-checked questions across all six PDFs, including multiple policy areas per document and three out-of-scope questions. Metrics include Recall@3, in-scope mean reciprocal rank, exact answer citation-source accuracy, expected-term answer accuracy, groundedness proxy and out-of-scope abstention accuracy.
 
 ```powershell
 Push-Location frontend
@@ -106,7 +106,7 @@ python -m evaluation.run_evaluation
 python -m pytest -q
 ```
 
-These small-set automated checks are regression indicators, not proof of semantic correctness. Review high-impact financial answers and citations manually. See [the evaluation report](docs/evaluation_report.md).
+These curated automated checks are regression indicators, not proof of semantic correctness. The expected terms are checked against the supplied PDFs; retrieval and groundedness measures remain proxies. Review high-impact financial answers and citations manually. See [the evaluation report](docs/evaluation_report.md).
 
 ## Docker and Render
 

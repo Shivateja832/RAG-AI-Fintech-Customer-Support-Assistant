@@ -1,8 +1,9 @@
 import asyncio
+import json
 
 import httpx
 
-from backend.app.config import FRONTEND_DIST
+from backend.app.config import FRONTEND_DIST, ROOT_DIR
 from backend.app.database.db import Database
 from backend.app.main import app
 
@@ -49,7 +50,11 @@ def test_api_endpoints_chat_documents_evaluation_analytics_feedback(rag_service,
     assert "event-stream" in stream.headers["content-type"]
     assert '"type": "metadata"' in stream.text
     assert documents.status_code == 200 and len(documents.json()["documents"]) == 6
-    assert evaluation.status_code == 200 and evaluation.json()["evaluation_count"] == 12
+    expected_evaluation_count = len(
+        json.loads((ROOT_DIR / "evaluation" / "test_questions.json").read_text(encoding="utf-8"))
+    )
+    assert evaluation.status_code == 200
+    assert evaluation.json()["evaluation_count"] == expected_evaluation_count
     assert feedback.status_code == 201
     assert analytics.json()["total_requests"] == 2
     assert analytics.json()["feedback_count"] == 1

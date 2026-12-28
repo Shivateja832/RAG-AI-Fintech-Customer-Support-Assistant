@@ -51,6 +51,24 @@ def test_chat_answers_with_sources_and_abstains_outside_the_corpus(rag_service):
     assert out_of_scope["sources"] == []
 
 
+def test_chat_abstains_for_personal_account_data_and_missing_live_prices(rag_service):
+    account_balance = rag_service.answer("Can you tell me my current account balance?")
+    live_price = rag_service.answer("What is today's Bitcoin price?")
+
+    assert account_balance["answer"] == "I couldn't find this information in the provided knowledge base."
+    assert account_balance["sources"] == []
+    assert live_price["answer"] == "I couldn't find this information in the provided knowledge base."
+    assert live_price["sources"] == []
+
+
+def test_chat_lists_all_source_documents_for_kyc(rag_service):
+    answer = rag_service.answer("Which official identity documents does FinBase accept for KYC?")
+
+    for document in ("Aadhaar Card", "PAN Card", "Indian Passport", "Driving License", "Voter ID Card"):
+        assert document in answer["answer"]
+    assert answer["sources"][0]["source"] == "sample_6.pdf"
+
+
 def test_chat_answers_personal_loan_age_and_foreclosure_terms(rag_service):
     age_answer = rag_service.answer(
         "What minimum age is required for borrowers to apply for a personal loan?"

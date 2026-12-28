@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 from typing import Any
 
 from backend.app.config import CHROMA_DIR, RAW_DATA_DIR, ROOT_DIR

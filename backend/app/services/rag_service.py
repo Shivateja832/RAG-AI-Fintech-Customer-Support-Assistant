@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import re
 import threading
 import time
 from collections import OrderedDict
@@ -20,6 +21,12 @@ from backend.app.services.memory_service import MemoryService
 from backend.app.vectorstore.chroma_store import ChromaStore
 
 logger = logging.getLogger(__name__)
+PERSONAL_DATA_QUERY = re.compile(
+    r"\b(?:my|mine|our)\b.{0,40}\b(?:balance|transactions?|statements?|account number|"
+    r"account details|card status|loan status|credit score)\b",
+    re.IGNORECASE,
+)
+PRICE_QUERY = re.compile(r"\b(?:price|pricing)\b", re.IGNORECASE)
 
 
 class RAGService:
@@ -74,6 +81,10 @@ class RAGService:
         clean_query = query.strip()
         if not clean_query:
             raise ValueError("Question cannot be empty")
+        if PERSONAL_DATA_QUERY.search(clean_query):
+            logger.info("Abstained from a request for unavailable customer-specific data")
+            return self._abstention_response()
+
         retrieval_query = self.memory.retrieval_query(clean_query, history or [])
         cache_key = f"{retrieval_query.casefold()}|{threshold}"
         now = time.monotonic()
@@ -94,7 +105,10 @@ class RAGService:
             results = [result for result in results if result["score"] >= minimum_relevance]
         retrieval_ms = (time.perf_counter() - started) * 1000
         confidence = results[0]["score"] if results else 0.0
-        if confidence < threshold:
+        has_price_evidence = any(PRICE_QUERY.search(result["text"]) for result in results)
+        if confidence < threshold or (
+            PRICE_QUERY.search(retrieval_query) and not has_price_evidence
+        ):
             answer, model, citations = ABSTENTION, "retrieval-abstention", []
             generation_ms = 0.0
         else:
@@ -122,6 +136,18 @@ class RAGService:
                 self._cache.popitem(last=False)
         logger.info("Answered query with %d citation(s) at confidence %.3f", len(citations), confidence)
         return response
+
+    @staticmethod
+    def _abstention_response() -> dict[str, Any]:
+        return {
+            "answer": ABSTENTION,
+            "sources": [],
+            "confidence": 0.0,
+            "retrieval_ms": 0.0,
+            "generation_ms": 0.0,
+            "model": "retrieval-abstention",
+            "cached": False,
+        }
 
     def documents(self) -> list[dict[str, Any]]:
         grouped: dict[str, dict[str, Any]] = {}

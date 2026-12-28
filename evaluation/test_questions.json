@@ -1,61 +1,136 @@
 [
   {
-    "question": "What is the minimum fixed deposit amount?",
+    "question": "What is the minimum amount to open a FinBase fixed deposit?",
     "expected_source": "sample_1.pdf",
     "expected_terms": ["1,000"]
   },
   {
-    "question": "How long is the cooling period after resetting a UPI PIN?",
-    "expected_source": "sample_2.pdf",
-    "expected_terms": ["24 hours"]
+    "question": "How much extra interest do fixed deposits pay senior citizens?",
+    "expected_source": "sample_1.pdf",
+    "expected_terms": ["0.50%", "60 years"]
   },
   {
-    "question": "What cashback does the FinBase Neo credit card provide?",
+    "question": "What happens if a fixed deposit is closed within seven days?",
+    "expected_source": "sample_1.pdf",
+    "expected_terms": ["zero interest", "7 days"]
+  },
+  {
+    "question": "What is the premature fixed-deposit interest penalty?",
+    "expected_source": "sample_1.pdf",
+    "expected_terms": ["1.00%"]
+  },
+  {
+    "question": "What is the standard daily UPI transfer limit?",
+    "expected_source": "sample_2.pdf",
+    "expected_terms": ["1,00,000"]
+  },
+  {
+    "question": "How many outbound UPI payments are allowed in a rolling 24-hour period?",
+    "expected_source": "sample_2.pdf",
+    "expected_terms": ["20", "24-hour"]
+  },
+  {
+    "question": "What UPI restriction applies during the first day after a PIN reset?",
+    "expected_source": "sample_2.pdf",
+    "expected_terms": ["5,000", "24 hours"]
+  },
+  {
+    "question": "Where can a customer report an unauthorized or incorrect merchant debit?",
+    "expected_source": "sample_2.pdf",
+    "expected_terms": ["Transaction Details", "Report"]
+  },
+  {
+    "question": "Does the FinBase Neo card have an annual fee?",
+    "expected_source": "sample_3.pdf",
+    "expected_terms": ["Lifetime Free", "Zero annual fee"]
+  },
+  {
+    "question": "What cashback does FinBase Neo give on eligible retail purchases?",
     "expected_source": "sample_3.pdf",
     "expected_terms": ["1.0%", "cashback"]
   },
   {
-    "question": "Does the digital savings account require a minimum balance?",
-    "expected_source": "sample_4.pdf",
-    "expected_terms": ["zero-balance", "MAB"]
+    "question": "Do fuel purchases earn FinBase Neo cashback?",
+    "expected_source": "sample_3.pdf",
+    "expected_terms": ["Fuel", "do not earn cashback"]
   },
   {
-    "question": "What minimum age is required for borrowers to apply for a personal loan?",
+    "question": "What foreign-currency markup applies to FinBase Neo?",
+    "expected_source": "sample_3.pdf",
+    "expected_terms": ["1.50%"]
+  },
+  {
+    "question": "Does the FinBase digital savings account require a minimum balance?",
+    "expected_source": "sample_4.pdf",
+    "expected_terms": ["zero-balance", "Minimum Balance"]
+  },
+  {
+    "question": "What are the daily UPI limit and outbound transaction count for the savings account?",
+    "expected_source": "sample_4.pdf",
+    "expected_terms": ["1,00,000", "20"]
+  },
+  {
+    "question": "Are NEFT and RTGS transfers capped for a full-KYC account?",
+    "expected_source": "sample_4.pdf",
+    "expected_terms": ["no upper limit", "free"]
+  },
+  {
+    "question": "What fee applies to ATM withdrawals beyond the free allowance?",
+    "expected_source": "sample_4.pdf",
+    "expected_terms": ["21", "18% GST"]
+  },
+  {
+    "question": "What is the minimum age to apply for a FinBase personal loan?",
     "expected_source": "sample_5.pdf",
     "expected_terms": ["21 years"]
   },
   {
-    "question": "How long does minimum KYC remain valid?",
+    "question": "What minimum monthly salary must a salaried personal-loan applicant earn?",
+    "expected_source": "sample_5.pdf",
+    "expected_terms": ["25,000"]
+  },
+  {
+    "question": "After how many EMI cycles is personal-loan part-prepayment allowed?",
+    "expected_source": "sample_5.pdf",
+    "expected_terms": ["6 consecutive monthly EMI cycles"]
+  },
+  {
+    "question": "What foreclosure charge applies when a personal loan is closed before 24 months?",
+    "expected_source": "sample_5.pdf",
+    "expected_terms": ["3%", "24 months"]
+  },
+  {
+    "question": "How long is minimum KYC valid before full KYC is required?",
     "expected_source": "sample_6.pdf",
     "expected_terms": ["12 months"]
   },
   {
-    "question": "How do I dispute an unauthorized UPI payment?",
-    "expected_source": "sample_2.pdf",
-    "expected_terms": ["dispute"]
-  },
-  {
-    "question": "What Officially Valid Documents are accepted for KYC?",
+    "question": "Which official identity documents does FinBase accept for KYC?",
     "expected_source": "sample_6.pdf",
     "expected_terms": ["Aadhaar Card", "PAN Card"]
   },
   {
-    "question": "What is the FinBase Neo late payment fee for a balance between 501 and 5,000?",
-    "expected_source": "sample_3.pdf",
-    "expected_terms": ["400 + GST"]
+    "question": "When are video KYC agents available?",
+    "expected_source": "sample_6.pdf",
+    "expected_terms": ["Monday", "Saturday", "9:00 AM", "8:00 PM"]
   },
   {
-    "question": "Can a personal loan be foreclosed within the first six months?",
-    "expected_source": "sample_5.pdf",
-    "expected_terms": ["not permitted", "6 months"]
-  },
-  {
-    "question": "Are NEFT and RTGS transfers limited for full-KYC savings accounts?",
-    "expected_source": "sample_4.pdf",
-    "expected_terms": ["no upper limit"]
+    "question": "What is the required regulatory reporting window after an incident is confirmed?",
+    "expected_source": "sample_6.pdf",
+    "expected_terms": ["6 hours"]
   },
   {
     "question": "What is the weather forecast for Mars?",
+    "expected_source": null,
+    "expected_terms": []
+  },
+  {
+    "question": "Can you tell me my current account balance?",
+    "expected_source": null,
+    "expected_terms": []
+  },
+  {
+    "question": "What is today's Bitcoin price?",
     "expected_source": null,
     "expected_terms": []
   }

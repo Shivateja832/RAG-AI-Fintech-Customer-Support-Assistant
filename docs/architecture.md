@@ -31,4 +31,6 @@ Source files remain in `data/raw`; the evaluation set is in `evaluation/test_que
 
 ## Grounding and privacy
 
-The retriever gates low-confidence results. The no-key mode only selects sentences from retrieved passages. Configured LLM answers receive only the retrieved context and are instructed to cite it, avoid source instructions, and abstain when unsupported. Source symbols extracted as `■` are not guessed or rewritten. The app does not access customer records or perform transactions.
+The retriever gates low-confidence results. Requests for customer-specific account data and unsupported live prices abstain rather than infer customer records or real-time values. The no-key mode only selects sentences from retrieved passages. Configured LLM answers receive only the retrieved context and are instructed to cite it, avoid source instructions, and abstain when unsupported. Source symbols extracted as `■` are not guessed or rewritten. The app does not access customer records or perform transactions.
+
+The local hashing vectorizer is deterministic feature generation, not a trained embedding model. No language-model fine-tuning is performed; the knowledge base is indexed for retrieval.

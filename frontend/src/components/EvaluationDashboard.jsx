@@ -5,6 +5,7 @@ import { fetchEvaluation } from "../services/api.js";
 const METRICS = [
   ["retrieval_recall_at_3", "Retrieval recall @3"],
   ["mean_reciprocal_rank", "Mean reciprocal rank"],
+  ["out_of_scope_abstention_accuracy", "Out-of-scope abstention"],
   ["citation_source_accuracy", "Citation source accuracy"],
   ["answer_expected_term_accuracy", "Expected-term accuracy"],
   ["groundedness_rate", "Groundedness proxy"],

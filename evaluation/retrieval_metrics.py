@@ -23,9 +23,11 @@ def retrieval_metrics(cases: list[dict[str, Any]]) -> dict[str, float]:
     out_of_scope = [case for case in cases if not case["expected_source"]]
     correct_abstentions = sum(case["correct_abstention"] for case in out_of_scope)
     return {
+        "in_scope_case_count": len(relevant),
+        "out_of_scope_case_count": len(out_of_scope),
         "retrieval_recall_at_3": round(recall_hits / max(len(relevant), 1), 3),
         "mean_reciprocal_rank": round(
-            (sum(reciprocal_ranks) + correct_abstentions) / max(len(cases), 1), 3
+            sum(reciprocal_ranks) / max(len(relevant), 1), 3
         ),
         "citation_source_accuracy": round(citation_hits / max(len(relevant), 1), 3),
         "out_of_scope_abstention_accuracy": round(

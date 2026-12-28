@@ -24,6 +24,23 @@ def extractive_answer(query: str, sources: list[dict[str, Any]]) -> str:
 
     if intent_terms & {"document", "documents"} and "kyc" in query_terms:
         for source in sources:
+            text_lines = source["text"].splitlines()
+            for line_index, line in enumerate(text_lines):
+                if "following 5 Officially Valid Documents" not in line:
+                    continue
+                document_lines = re.findall(
+                    r"(?m)^\s*\d+\.\s+([^\n]+)",
+                    "\n".join(text_lines[line_index + 1 :]),
+                )[:5]
+                if len(document_lines) == 5:
+                    documents = [
+                        re.sub(r"\s*\(.*$", "", item).strip()
+                        for item in document_lines
+                    ]
+                    return (
+                        "According to the provided documents: FinBase accepts 5 Officially "
+                        f"Valid Documents: {', '.join(documents)}."
+                    )
             match = re.search(
                 r"FinBase accepts 5 OVDs:\s*(.+?)(?:\.\s|\.$)",
                 source["text"],
@@ -114,6 +131,8 @@ def extractive_answer(query: str, sources: list[dict[str, Any]]) -> str:
         for sentence_index, sentence in enumerate(sentences):
             sentence = sentence.strip(" \t\u007f•▪-")
             if len(sentence) < 25 or "?" in sentence:
+                continue
+            if "price" in query_terms and not re.search(r"\bprices?\b", sentence, re.IGNORECASE):
                 continue
             if "cooling" in query_terms:
                 if re.search(
