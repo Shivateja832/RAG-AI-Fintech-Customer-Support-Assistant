@@ -5,7 +5,7 @@ import { fetchEvaluation } from "../services/api.js";
 const METRICS = [
   ["retrieval_recall_at_3", "Retrieval recall @3"],
   ["mean_reciprocal_rank", "Mean reciprocal rank"],
-  ["citation_source_accuracy", "Source accuracy"],
+  ["citation_source_accuracy", "Citation source accuracy"],
   ["answer_expected_term_accuracy", "Expected-term accuracy"],
   ["groundedness_rate", "Groundedness proxy"],
 ];
@@ -58,7 +58,7 @@ export default function EvaluationDashboard() {
           </div>
           <div className="table-wrap">
             <table>
-              <thead><tr><th>Question</th><th>Expected source</th><th>Top-3 source / abstention</th><th>Terms</th></tr></thead>
+              <thead><tr><th>Question</th><th>Expected source</th><th>Top-3 source / abstention</th><th>Expected source cited</th><th>Terms</th></tr></thead>
               <tbody>
                 {report.cases.map((item) => {
                   const matched = item.source_recalled_at_3 ?? item.correct_abstention;
@@ -70,6 +70,17 @@ export default function EvaluationDashboard() {
                       <td>{item.question}</td>
                       <td>{item.expected_source || "Out of scope"}</td>
                       <td className={matched ? "check-yes" : "check-no"}>{status}</td>
+                      <td
+                        className={
+                          item.expected_source_cited == null
+                            ? ""
+                            : item.expected_source_cited
+                              ? "check-yes"
+                              : "check-no"
+                        }
+                      >
+                        {item.expected_source_cited == null ? "N/A" : item.expected_source_cited ? "Cited" : "Missing"}
+                      </td>
                       <td>{item.answer_expected_terms_total ? `${item.answer_expected_terms_found}/${item.answer_expected_terms_total}` : "N/A"}</td>
                     </tr>
                   );

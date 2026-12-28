@@ -24,6 +24,7 @@ def evaluate_service(service: RAGService) -> dict[str, Any]:
                 **item,
                 "retrieved": retrieved,
                 "answer": response["answer"],
+                "answer_sources": response["sources"],
                 "correct_abstention": response["answer"].startswith("I couldn't find"),
             }
         )
@@ -35,8 +36,19 @@ def evaluate_service(service: RAGService) -> dict[str, Any]:
                 "question": case["question"],
                 "expected_source": case["expected_source"],
                 "retrieved_sources": list(dict.fromkeys(item["source"] for item in case["retrieved"][:3])),
+                "cited_sources": list(
+                    dict.fromkeys(source["source"] for source in case["answer_sources"])
+                ),
                 "source_recalled_at_3": (
                     any(item["source"] == case["expected_source"] for item in case["retrieved"][:3])
+                    if case["expected_source"]
+                    else None
+                ),
+                "expected_source_cited": (
+                    any(
+                        source["source"] == case["expected_source"]
+                        for source in case["answer_sources"]
+                    )
                     if case["expected_source"]
                     else None
                 ),

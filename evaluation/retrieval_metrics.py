@@ -18,7 +18,8 @@ def retrieval_metrics(cases: list[dict[str, Any]]) -> dict[str, float]:
         found = bool(ranks)
         recall_hits += int(found)
         reciprocal_ranks.append(1 / ranks[0] if ranks else 0)
-        citation_hits += int(found and bool(results[0].get("citation")))
+        cited_sources = {source.get("source") for source in case.get("answer_sources", [])}
+        citation_hits += int(case["expected_source"] in cited_sources)
     out_of_scope = [case for case in cases if not case["expected_source"]]
     correct_abstentions = sum(case["correct_abstention"] for case in out_of_scope)
     return {
