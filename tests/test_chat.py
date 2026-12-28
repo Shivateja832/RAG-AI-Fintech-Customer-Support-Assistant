@@ -43,6 +43,7 @@ def test_chat_answers_with_sources_and_abstains_outside_the_corpus(rag_service):
     out_of_scope = rag_service.answer("What is the weather forecast for Mars?")
 
     assert "24" in answer["answer"]
+    assert "PIN reset" in answer["answer"]
     assert answer["answer"].count("security cooling period") == 1
     assert "■" not in answer["answer"]
     assert answer["sources"][0]["source"] == "sample_2.pdf"

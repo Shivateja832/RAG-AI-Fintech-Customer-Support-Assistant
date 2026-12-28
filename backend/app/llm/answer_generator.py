@@ -115,10 +115,13 @@ def extractive_answer(query: str, sources: list[dict[str, Any]]) -> str:
             sentence = sentence.strip(" \t\u007f•▪-")
             if len(sentence) < 25 or "?" in sentence:
                 continue
-            if "cooling" in query_terms and not re.search(
-                r"\b\d+\s*(?:hours?|days?)\b", sentence, flags=re.IGNORECASE
-            ):
-                continue
+            if "cooling" in query_terms:
+                if re.search(
+                    r"\b(?:a|an|the|after|for|to|of|with|by|during|within|following)\s*$",
+                    sentence,
+                    flags=re.IGNORECASE,
+                ) or not re.search(r"\b\d+\s*(?:hours?|days?)\b", sentence, flags=re.IGNORECASE):
+                    continue
             if re.match(
                 r"(?i)^(?:Q\d{3}:|what\b|when\b|where\b|why\b|who\b|how\b|does\b|do\b|"
                 r"is there\b|can i\b|reference\b|applicability\b|verification\b|"
